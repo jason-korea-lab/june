@@ -1,0 +1,908 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TU Dental 광고 성과 통합 리포트 — 6월 4주차</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F7F6F3; --surface: #FFFFFF; --surface2: #F0EEE9;
+    --ink: #1A1512; --ink2: #6B6560; --ink3: #9E9A96;
+    --primary: #FF4500; --primary-pale: #FFF0EB;
+    --teal: #1D9E75; --teal-pale: #EAF3DE;
+    --red: #E24B4A; --red-pale: #FCEBEB;
+    --blue: #378ADD; --blue-pale: #E6F1FB;
+    --amber: #BA7517; --purple: #7F77DD;
+    --border: rgba(26,21,18,0.1); --radius: 10px; --radius-sm: 6px;
+    --ch-meta: #FF4500; --ch-gn: #7F77DD; --ch-bb: #1D9E75;
+  }
+  body { font-family:'Pretendard Variable','Pretendard',-apple-system,sans-serif; background:var(--bg); color:var(--ink); font-size:14px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  .page { max-width:1000px; margin:0 auto; padding:48px 24px 80px; }
+
+  /* ── Channel Nav ── */
+  .channel-nav { display:flex; gap:0; margin-bottom:0; border-radius:var(--radius); overflow:hidden; border:1px solid var(--border); }
+  .ch-tab { flex:1; padding:12px; text-align:center; font-size:12px; font-weight:600; cursor:pointer; border:none; background:var(--surface); color:var(--ink2); border-right:1px solid var(--border); transition:all .15s; }
+  .ch-tab:last-child { border-right:none; }
+  .ch-tab.active-meta { background:var(--ch-meta); color:#fff; }
+  .ch-tab.active-gn   { background:var(--ch-gn);   color:#fff; }
+  .ch-tab.active-bb   { background:var(--ch-bb);   color:#fff; }
+  .ch-tab:hover:not(.active-meta):not(.active-gn):not(.active-bb) { background:var(--surface2); }
+  .channel-section { display:none; }
+  .channel-section.active { display:block; }
+
+  /* ── Divider ── */
+  .ch-divider { height:4px; border-radius:2px; margin-bottom:32px; }
+  .div-meta { background:var(--ch-meta); }
+  .div-gn   { background:var(--ch-gn); }
+  .div-bb   { background:var(--ch-bb); }
+
+  /* ── Executive Summary ── */
+  .exec-header { margin-bottom:40px; }
+  .exec-eyebrow { display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--primary); margin-bottom:12px; }
+  .exec-eyebrow::before { content:''; display:block; width:20px; height:2px; background:var(--primary); }
+  .exec-title { font-size:30px; font-weight:700; letter-spacing:-.02em; line-height:1.2; margin-bottom:6px; }
+  .exec-subtitle { font-size:14px; color:var(--ink2); }
+  .exec-meta { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+  .period-tag { display:inline-flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--border); border-radius:99px; padding:4px 12px; font-size:12px; }
+  .period-dot { width:6px; height:6px; border-radius:50%; }
+
+  /* ── Summary KPIs ── */
+  .summary-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:24px; }
+  .sum-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; position:relative; overflow:hidden; }
+  .sum-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+  .sum-card.c-spend::before { background:linear-gradient(90deg, var(--ch-meta), var(--ch-gn), var(--ch-bb)); }
+  .sum-card.c-db::before { background:var(--blue); }
+  .sum-card.c-book::before { background:var(--teal); }
+  .sum-card.c-cost::before { background:var(--amber); }
+  .sum-label { font-size:11px; color:var(--ink3); font-weight:500; margin-bottom:6px; }
+  .sum-val { font-size:24px; font-weight:700; letter-spacing:-.02em; line-height:1; }
+  .sum-sub { font-size:11px; color:var(--ink3); margin-top:5px; }
+  .badge-pill { display:inline-flex; align-items:center; gap:2px; font-size:11px; font-weight:600; padding:2px 7px; border-radius:var(--radius-sm); margin-top:4px; }
+  .bp-up { background:var(--teal-pale); color:#276349; }
+  .bp-down { background:var(--red-pale); color:#922d2d; }
+  .bp-neu { background:var(--surface2); color:var(--ink2); }
+
+  /* ── Channel Summary Cards ── */
+  .ch-summary-row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:24px; }
+  .ch-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; border-top:3px solid; }
+  .ch-card.meta { border-top-color:var(--ch-meta); }
+  .ch-card.gn   { border-top-color:var(--ch-gn); }
+  .ch-card.bb   { border-top-color:var(--ch-bb); }
+  .ch-name { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px; }
+  .ch-name.meta { color:var(--ch-meta); }
+  .ch-name.gn   { color:var(--ch-gn); }
+  .ch-name.bb   { color:var(--ch-bb); }
+  .ch-metric-row { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:.5px solid var(--border); font-size:12px; }
+  .ch-metric-row:last-child { border-bottom:none; }
+  .ch-metric-label { color:var(--ink2); }
+  .ch-metric-val { font-weight:600; }
+
+  /* ── Signal Cards ── */
+  .signal-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:28px; }
+  .signal-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; }
+  .signal-tag { font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px; }
+  .signal-title { font-size:13px; font-weight:700; margin-bottom:4px; line-height:1.3; }
+  .signal-body { font-size:11px; color:var(--ink2); line-height:1.6; }
+  .s-warn .signal-tag { color:var(--primary); }
+  .s-good .signal-tag { color:var(--teal); }
+  .s-alert .signal-tag { color:var(--red); }
+  .s-info .signal-tag { color:var(--blue); }
+  .s-warn { border-left:3px solid var(--primary); }
+  .s-good { border-left:3px solid var(--teal); }
+  .s-alert { border-left:3px solid var(--red); }
+  .s-info { border-left:3px solid var(--blue); }
+
+  /* ── Channel comparison table ── */
+  .comp-table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; margin-bottom:28px; }
+  .comp-table { width:100%; border-collapse:collapse; font-size:12px; }
+  .comp-table thead { background:var(--surface2); }
+  .comp-table th { padding:9px 12px; text-align:right; font-size:10px; font-weight:700; color:var(--ink2); text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid var(--border); }
+  .comp-table th:first-child { text-align:left; }
+  .comp-table td { padding:10px 12px; text-align:right; border-bottom:.5px solid var(--border); }
+  .comp-table td:first-child { text-align:left; font-weight:500; }
+  .comp-table tr:last-child td { border-bottom:none; }
+  .comp-table tr:hover td { background:var(--surface2); }
+  .ch-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+  .badge { display:inline-flex; align-items:center; gap:2px; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:600; }
+  .up { background:var(--teal-pale); color:#276349; }
+  .down { background:var(--red-pale); color:#922d2d; }
+  .neu { background:var(--surface2); color:var(--ink2); }
+  .best { background:#EAF3DE; color:#276349; font-weight:700; }
+  .worst { background:#FCEBEB; color:#922d2d; }
+  tr.hl td { background:var(--primary-pale) !important; }
+
+  /* ── Section heading ── */
+  .section { margin-bottom:36px; }
+  .section-head { display:flex; align-items:center; gap:10px; border-bottom:1.5px solid var(--ink); padding-bottom:8px; margin-bottom:20px; }
+  .section-num { font-size:11px; font-weight:700; color:var(--primary); letter-spacing:.1em; text-transform:uppercase; min-width:24px; }
+  .section-title { font-size:15px; font-weight:600; }
+
+  /* ── Header (channel) ── */
+  .ch-header { margin-bottom:28px; }
+  .ch-header-eyebrow { display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; margin-bottom:10px; }
+  .ch-header-eyebrow::before { content:''; display:block; width:20px; height:2px; }
+  .ch-header h2 { font-size:24px; font-weight:700; letter-spacing:-.02em; }
+  .ch-meta-tag { display:inline-flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--border); border-radius:99px; padding:4px 12px; font-size:12px; }
+
+  /* ── Channel detail tables & charts ── */
+  .table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  table.dt { width:100%; border-collapse:collapse; font-size:13px; }
+  table.dt thead { background:var(--surface2); }
+  table.dt th { padding:10px 14px; text-align:right; font-size:11px; font-weight:600; color:var(--ink2); text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid var(--border); }
+  table.dt th:first-child { text-align:left; }
+  table.dt td { padding:11px 14px; text-align:right; border-bottom:1px solid var(--border); vertical-align:middle; }
+  table.dt td:first-child { text-align:left; font-weight:500; }
+  table.dt tr:last-child td { border-bottom:none; }
+  table.dt tr.grp td { background:var(--surface2); font-size:11px; font-weight:700; color:var(--ink2); text-transform:uppercase; letter-spacing:.06em; }
+  table.dt tr:hover td { background:var(--surface2); }
+  tr.hl2 td { background:var(--primary-pale) !important; }
+  .chart-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .chart-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; }
+  .cct { font-size:11px; font-weight:600; color:var(--ink2); text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px; }
+  .cw { position:relative; width:100%; height:200px; }
+  .cw-tall { position:relative; width:100%; height:220px; }
+  .legend { display:flex; flex-wrap:wrap; gap:12px; font-size:11px; color:var(--ink2); margin-top:8px; }
+  .legend-item { display:flex; align-items:center; gap:4px; }
+  .ld { width:10px; height:10px; border-radius:2px; }
+
+  /* ── Funnel ── */
+  .funnel { display:flex; flex-direction:column; gap:6px; }
+  .funnel-row { display:flex; align-items:center; gap:10px; }
+  .fl { font-size:11px; color:var(--ink2); min-width:80px; text-align:right; }
+  .fb-wrap { flex:1; background:var(--surface2); border-radius:4px; height:28px; overflow:hidden; }
+  .fb { height:100%; border-radius:4px; display:flex; align-items:center; padding-left:8px; font-size:11px; font-weight:600; color:white; white-space:nowrap; }
+  .fn { font-size:11px; font-weight:700; min-width:44px; text-align:right; }
+
+  /* ── Insights ── */
+  .insight-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .insight-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px; border-left:3px solid var(--border); }
+  .insight-card.warn { border-left-color:var(--primary); }
+  .insight-card.good { border-left-color:var(--teal); }
+  .insight-card.info { border-left-color:var(--blue); }
+  .insight-card.alert { border-left-color:var(--red); }
+  .insight-tag { font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px; }
+  .insight-card.warn .insight-tag { color:var(--primary); }
+  .insight-card.good .insight-tag { color:var(--teal); }
+  .insight-card.info .insight-tag { color:var(--blue); }
+  .insight-card.alert .insight-tag { color:var(--red); }
+  .insight-title { font-size:13px; font-weight:700; margin-bottom:5px; }
+  .insight-body { font-size:12px; color:var(--ink2); line-height:1.65; }
+
+  /* ── Abroad section ── */
+  .abroad-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .abroad-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; }
+  .abroad-card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .abroad-card-count { font-size:18px; font-weight:700; }
+  .country-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:600; background:var(--surface2); color:var(--ink2); }
+  .country-badge.tw { background:#E6F1FB; color:#185FA5; }
+  .country-badge.us { background:#EAF3DE; color:#3B6D11; }
+  .country-badge.sg { background:#FAECE7; color:#993C1D; }
+  .country-badge.de { background:#FAEEDA; color:#854F0B; }
+  .country-badge.th { background:#FBEAF0; color:#993556; }
+  .country-badge.uk { background:#EEEDFE; color:#3C3489; }
+  .abroad-result-list { display:flex; flex-direction:column; gap:4px; }
+  .abroad-result-row { display:flex; align-items:center; justify-content:space-between; font-size:11px; }
+  .abroad-result-label { color:var(--ink2); }
+  .abroad-result-val { font-weight:600; font-size:11px; padding:1px 6px; border-radius:99px; }
+  .res-absent { background:var(--surface2); color:var(--ink2); }
+  .res-reconnect { background:var(--blue-pale); color:#185FA5; }
+  .res-rejected { background:var(--red-pale); color:#922d2d; }
+  .tab-btn { padding:5px 14px; border-radius:var(--radius-sm); font-size:12px; font-weight:600; cursor:pointer; border:1px solid var(--border); background:var(--surface); color:var(--ink2); transition:all .15s; }
+  .tab-btn.active { background:var(--ink); color:white; border-color:var(--ink); }
+  .abroad-week-tabs { display:flex; gap:6px; margin-bottom:12px; }
+
+  /* ── Camp card ── */
+  .camp-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .camp-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; }
+  .camp-card-title { font-size:11px; font-weight:700; color:var(--ink2); text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px; }
+  .camp-row { display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:.5px solid var(--border); font-size:12px; }
+  .camp-row:last-child { border-bottom:none; }
+  .camp-name { color:var(--ink2); }
+  .camp-val { font-weight:600; }
+
+  /* ── Footer ── */
+  .footer { margin-top:48px; padding-top:20px; border-top:1px solid var(--border); font-size:11px; color:var(--ink3); display:flex; justify-content:space-between; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ══════════════════════════════════════════
+     EXECUTIVE SUMMARY
+══════════════════════════════════════════ -->
+<div class="exec-header">
+  <div class="exec-eyebrow">TU Dental · 통합 성과 리포트</div>
+  <div class="exec-title">6월 4주차 광고 성과 통합 분석</div>
+  <div class="exec-subtitle">메타 · 강남언니 · 바비톡 3개 채널 — VAT 포함 기준</div>
+  <div class="exec-meta">
+    <span class="period-tag"><span class="period-dot" style="background:#FF4500;"></span> 당주 6/15 – 6/21</span>
+    <span class="period-tag"><span class="period-dot" style="background:#378ADD;"></span> 전주 6/8 – 6/14</span>
+    <span class="period-tag"><span class="period-dot" style="background:#888;"></span> 3주 평균 5/18 – 6/7</span>
+    <span class="period-tag" style="border-color:rgba(26,21,18,0.2);">※ 전 채널 광고비 × 1.1 VAT 포함</span>
+  </div>
+</div>
+
+<!-- 통합 KPI 4개 -->
+<div class="summary-grid">
+  <div class="sum-card c-spend">
+    <div class="sum-label">3채널 총 광고비 (VAT 포함)</div>
+    <div class="sum-val">12,379,956<span style="font-size:13px;font-weight:400;color:var(--ink3);">원</span></div>
+    <div class="badge-pill bp-down" style="margin-top:6px;">WoW ▲ 21.8% 증가</div>
+    <div class="sum-sub">전주 10,166,936원</div>
+  </div>
+  <div class="sum-card c-db">
+    <div class="sum-label">3채널 총 어드민 DB</div>
+    <div class="sum-val">114<span style="font-size:13px;font-weight:400;color:var(--ink3);">건</span></div>
+    <div class="badge-pill bp-down" style="margin-top:6px;">WoW ▼ 10.2% 감소</div>
+    <div class="sum-sub">전주 127건 · 메타 79 / 강남 25 / 바비 10</div>
+  </div>
+  <div class="sum-card c-book">
+    <div class="sum-label">3채널 총 예약 성공</div>
+    <div class="sum-val">18<span style="font-size:13px;font-weight:400;color:var(--ink3);">건</span></div>
+    <div class="badge-pill bp-up" style="margin-top:6px;">WoW ▲ 20.0% 증가</div>
+    <div class="sum-sub">전주 15건 · 메타 7 / 강남 8 / 바비 3</div>
+  </div>
+  <div class="sum-card c-cost">
+    <div class="sum-label">3채널 통합 예약당 단가</div>
+    <div class="sum-val">687,775<span style="font-size:13px;font-weight:400;color:var(--ink3);">원</span></div>
+    <div class="badge-pill bp-down" style="margin-top:6px;">WoW ▲ 1.5% 소폭 악화</div>
+    <div class="sum-sub">전주 677,796원</div>
+  </div>
+</div>
+
+<!-- 채널별 요약 카드 -->
+<div class="ch-summary-row">
+  <div class="ch-card meta">
+    <div class="ch-name meta">📱 메타 (Meta)</div>
+    <div class="ch-metric-row"><span class="ch-metric-label">광고비 (VAT 포함)</span><span class="ch-metric-val">5,785,117원</span></div>
+    <div class="ch-metric-row"><span class="ch-metric-label">총 DB</span><span class="ch-metric-val">79건 <span class="badge down" style="font-size:10px;">▼8.1%</span></span></div>
+    <div class="ch-metric-row"><span class="ch-metric-label">예약</span><span class="ch-metric-val">7건 <span class="badge down" style="font-size:10px;">▼22%</span></span></div>
+    <div class="ch-metric-row"><span class="ch-metric-label">예약당 단가</span><span class="ch-metric-val">826,445원</span></div>
+    <div class="ch-metric-row"><span class="ch-metric-label">예약전환율</span><span class="ch-metric-val">15.6%</span></div>
+    <div style="margin-top:10px;font-size:10px;color:var(--primary);font-weight:600;">▶ DB 볼륨 최대 · 단가 상승 추세</div>
+  </div>
+  <div class="ch-card gn">
+    <div class="ch-name gn">💜 강남언니</div>
+    <div class="ch-metric-row"><span class="ch-metric-label">광고비 (VAT 포함)</span><span class="ch-metric-val">3,382,104원</span></div>
+    <div class="ch-metric-row"><span class="ch-metric-label">총 DB</span><span class="ch-metric-val">25건 <span class="badge up" style="font-size:10px;">▲8.7%</span></span></div>
+    <div class="ch-metric-row"><span class="ch-metric-label">예약</span><span class="ch-metric-val">8건 <span class="badge up" style="font-size:10px;">▲300%</span></span></div>
+    <div class="ch-metric-row"><span class="ch-metric-label">예약당 단가</span><span class="ch-metric-val">422,763원</span></div>
+    <div class="ch-metric-row"><span class="ch-metric-label">예약전환율</span><span class="ch-metric-val">34.8%</span></div>
+    <div style="margin-top:10px;font-size:10px;color:var(--ch-gn);font-weight:600;">▶ 이번 주 최고 효율 채널</div>
+  </div>
+  <div class="ch-card bb">
+    <div class="ch-name bb">💚 바비톡</div>
+    <div class="ch-metric-row"><span class="ch-metric-label">광고비 (VAT 포함)</span><span class="ch-metric-val">3,212,735원</span></div>
+    <div class="ch-metric-row"><span class="ch-metric-label">총 DB</span><span class="ch-metric-val">10건 <span class="badge down" style="font-size:10px;">▼44%</span></span></div>
+    <div class="ch-metric-row"><span class="ch-metric-label">예약</span><span class="ch-metric-val">3건 <span class="badge down" style="font-size:10px;">▼25%</span></span></div>
+    <div class="ch-metric-row"><span class="ch-metric-label">예약당 단가</span><span class="ch-metric-val">1,070,912원</span></div>
+    <div class="ch-metric-row"><span class="ch-metric-label">예약전환율</span><span class="ch-metric-val">33.3%</span></div>
+    <div style="margin-top:10px;font-size:10px;color:var(--red);font-weight:600;">▶ 광고비 급등 · 단가 5배 악화</div>
+  </div>
+</div>
+
+<!-- 채널 비교 테이블 -->
+<div class="section">
+  <div class="section-head">
+    <span class="section-num">E-1</span>
+    <span class="section-title">채널별 핵심 지표 비교 — 당주</span>
+  </div>
+  <div class="comp-table-wrap">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>지표</th>
+          <th><span class="ch-dot" style="background:var(--ch-meta);"></span>메타</th>
+          <th><span class="ch-dot" style="background:var(--ch-gn);"></span>강남언니</th>
+          <th><span class="ch-dot" style="background:var(--ch-bb);"></span>바비톡</th>
+          <th>3채널 합계</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>광고비 VAT포함 (KRW)</td><td>5,785,117</td><td>3,382,104</td><td>3,212,735</td><td><strong>12,379,956</strong></td></tr>
+        <tr><td>총 DB 수</td><td>79</td><td>25</td><td>10</td><td><strong>114</strong></td></tr>
+        <tr><td>유효 DB 수</td><td>45</td><td>23</td><td>9</td><td><strong>77</strong></td></tr>
+        <tr><td>예약 성공</td><td>7</td><td>8</td><td>3</td><td><strong>18</strong></td></tr>
+        <tr><td>내원 성공</td><td>1</td><td>2</td><td>1</td><td><strong>4</strong></td></tr>
+        <tr class="hl"><td>총DB당 단가 (KRW)</td>
+          <td>73,229</td>
+          <td class="best">135,284</td>
+          <td class="worst">321,273</td>
+          <td><strong>108,596</strong></td>
+        </tr>
+        <tr class="hl"><td>예약당 단가 (KRW)</td>
+          <td>826,445</td>
+          <td class="best">422,763</td>
+          <td class="worst">1,070,912</td>
+          <td><strong>687,775</strong></td>
+        </tr>
+        <tr><td>예약전환율 (유효DB→예약)</td>
+          <td>15.6%</td>
+          <td class="best">34.8%</td>
+          <td>33.3%</td>
+          <td>—</td>
+        </tr>
+        <tr><td>부적합·취소 비율</td>
+          <td class="worst">38%</td>
+          <td class="best">8%</td>
+          <td>10%</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 채널 비교 차트 -->
+<div class="section">
+  <div class="section-head">
+    <span class="section-num">E-2</span>
+    <span class="section-title">채널 비교 시각화</span>
+  </div>
+  <div class="chart-grid" style="margin-bottom:14px;">
+    <div class="chart-card">
+      <div class="cct">예약당 단가 비교 (원, VAT 포함)</div>
+      <div class="cw-tall"><canvas id="cCompCost" role="img" aria-label="채널별 예약당 단가 비교"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="cct">DB 수량 & 예약 채널 비교</div>
+      <div class="cw-tall"><canvas id="cCompDb" role="img" aria-label="채널별 DB 및 예약 비교"></canvas></div>
+    </div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="cct">광고비 배분 — 당주</div>
+      <div class="cw"><canvas id="cSpend" role="img" aria-label="채널별 광고비 파이차트"></canvas></div>
+      <div class="legend" style="justify-content:center;margin-top:12px;">
+        <span class="legend-item"><span class="ld" style="background:var(--ch-meta);"></span>메타 46.7%</span>
+        <span class="legend-item"><span class="ld" style="background:var(--ch-gn);"></span>강남언니 27.3%</span>
+        <span class="legend-item"><span class="ld" style="background:var(--ch-bb);"></span>바비톡 26.0%</span>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="cct">예약전환율 비교</div>
+      <div class="cw"><canvas id="cConvRate" role="img" aria-label="채널별 예약전환율 비교"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- Executive Signals -->
+<div class="section">
+  <div class="section-head">
+    <span class="section-num">E-3</span>
+    <span class="section-title">종합 인사이트 & 우선 액션</span>
+  </div>
+  <div class="signal-grid">
+    <div class="signal-card s-good">
+      <div class="signal-tag">✅ 강남언니 — 최고 효율</div>
+      <div class="signal-title">예약 8건, 단가 42.3만원으로 3채널 최저</div>
+      <div class="signal-body">예약전환율 34.8%로 메타(15.6%)의 2배. 동일 예산 대비 예약 산출이 가장 효율적. 예산 비중 확대 검토 필요.</div>
+    </div>
+    <div class="signal-card s-alert">
+      <div class="signal-tag">🔴 바비톡 — 비용 급등</div>
+      <div class="signal-title">광고비 190% 증가, 예약단가 107만원</div>
+      <div class="signal-body">DB 44% 감소 속 광고비는 3배 증가. 예약당 단가가 3채널 최고. 이번 주 집행 전략 즉시 재검토 및 예산 조정 필요.</div>
+    </div>
+    <div class="signal-card s-warn">
+      <div class="signal-tag">⚠ 메타 — CPM 지속 상승</div>
+      <div class="signal-title">CPM 39K→46K(VAT), 유효DB 단가 상승세</div>
+      <div class="signal-body">CTR은 개선됐지만 오디언스 풀 축소·과최적화 신호. 오디언스 리셋 및 trf_LP 예산 비중 확대로 CPM 낮추기 필요.</div>
+    </div>
+    <div class="signal-card s-info">
+      <div class="signal-tag">ℹ 예약→내원 전환 추적</div>
+      <div class="signal-title">당주 예약 18건 → 실제 내원 전환 모니터링 필요</div>
+      <div class="signal-body">3채널 합산 당주 예약 18건(강남 8, 메타 7, 바비 3). 다음 주 실내원으로 이어지는 비율이 전체 캠페인 실효성을 판단하는 핵심 지표.</div>
+    </div>
+    <div class="signal-card s-warn">
+      <div class="signal-tag">⚠ 메타 부적합 38%</div>
+      <div class="signal-title">오신청·신청사실없음이 30건, 볼륨 낭비</div>
+      <div class="signal-body">메타 총DB 79건 중 30건이 부적합. 강남언니(8%)·바비톡(10%) 대비 5배 높음. 리드폼 확인 질문 추가 또는 LP 전환 전략 필요.</div>
+    </div>
+    <div class="signal-card s-info">
+      <div class="signal-tag">ℹ 강남언니 해외 DB</div>
+      <div class="signal-title">해외 9건 전원 부재·재연락, 실질 성과 0</div>
+      <div class="signal-body">대만 3, 미국 2, 싱가포르 2, 독일 1, 태국 1. 라인/왓츠앱 연계 후 응답률 낮음. 해외 응대 SOP 및 타임존별 메시지 자동화 개선 필요.</div>
+    </div>
+  </div>
+</div>
+
+<hr style="border:none;border-top:2px dashed var(--border);margin:40px 0;">
+<div style="font-size:12px;color:var(--ink3);text-align:center;margin-bottom:32px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;">채널별 상세 리포트 ↓</div>
+
+<!-- ══════ CHANNEL TABS ══════ -->
+<div style="margin-bottom:16px;">
+  <div class="channel-nav">
+    <button class="ch-tab active-meta" onclick="showCh('meta')">📱 메타 (Meta)</button>
+    <button class="ch-tab" onclick="showCh('gn')">💜 강남언니</button>
+    <button class="ch-tab" onclick="showCh('bb')">💚 바비톡</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     META SECTION
+══════════════════════════════════════════ -->
+<div id="ch-meta" class="channel-section active">
+  <div class="ch-divider div-meta"></div>
+  <div class="ch-header">
+    <div class="ch-header-eyebrow" style="color:var(--ch-meta);"><span style="background:var(--ch-meta);width:20px;height:2px;display:block;"></span>Meta · 국내 KR</div>
+    <h2 style="font-size:22px;font-weight:700;">메타 성과 & DB 단가 분석</h2>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+      <span class="ch-meta-tag"><span class="period-dot" style="background:var(--ch-meta);"></span> 당주 6/15–6/21</span>
+      <span class="ch-meta-tag"><span class="period-dot" style="background:var(--blue);"></span> 전주 6/8–6/14</span>
+      <span class="ch-meta-tag" style="border-color:rgba(26,21,18,0.2);">※ 광고비 × 1.1 VAT 포함</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">M-1</span><span class="section-title">광고 지표</span></div>
+    <div class="table-wrap">
+      <table class="dt">
+        <thead><tr><th>지표</th><th>당주</th><th>전주</th><th>3주 평균</th><th>WoW</th><th>vs 3주 평균</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="6">볼륨</td></tr>
+          <tr><td>노출</td><td>123,397</td><td>133,236</td><td>227,070</td><td><span class="badge down">▼ 7.4%</span></td><td><span class="badge down">▼ 45.6%</span></td></tr>
+          <tr><td>클릭</td><td>2,604</td><td>2,730</td><td>3,162</td><td><span class="badge down">▼ 4.6%</span></td><td><span class="badge down">▼ 17.6%</span></td></tr>
+          <tr><td>광고비 VAT 포함 (KRW)</td><td>5,785,117</td><td>5,763,413</td><td>5,861,893</td><td><span class="badge neu">▲ 0.4%</span></td><td><span class="badge neu">▼ 1.3%</span></td></tr>
+          <tr class="grp"><td colspan="6">효율</td></tr>
+          <tr><td>CTR</td><td>2.11%</td><td>2.05%</td><td>1.39%</td><td><span class="badge up">▲ 3.0%</span></td><td><span class="badge up">▲ 51.5%</span></td></tr>
+          <tr class="hl2"><td>CPC VAT 포함 (KRW)</td><td>2,222</td><td>2,111</td><td>1,854</td><td><span class="badge down">▼ 5.3%</span></td><td><span class="badge down">▼ 19.8%</span></td></tr>
+          <tr class="hl2"><td>CPM VAT 포함 (KRW)</td><td>46,882</td><td>43,257</td><td>25,815</td><td><span class="badge down">▼ 8.4%</span></td><td><span class="badge down">▼ 81.6%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">M-2</span><span class="section-title">DB 현황 & DB당 단가</span></div>
+    <div class="table-wrap">
+      <table class="dt">
+        <thead><tr><th>지표</th><th>당주</th><th>전주</th><th>3주 평균</th><th>WoW</th><th>vs 3주 평균</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="6">수량</td></tr>
+          <tr><td>총 DB</td><td>79</td><td>86</td><td>102</td><td><span class="badge down">▼ 8.1%</span></td><td><span class="badge down">▼ 22.8%</span></td></tr>
+          <tr><td>유효 DB</td><td>45</td><td>44</td><td>55</td><td><span class="badge up">▲ 2.3%</span></td><td><span class="badge down">▼ 18.7%</span></td></tr>
+          <tr><td>예약 성공</td><td>7</td><td>9</td><td>3</td><td><span class="badge down">▼ 22.2%</span></td><td><span class="badge up">▲ 133.3%</span></td></tr>
+          <tr><td>내원 성공</td><td>1</td><td>1</td><td>2</td><td><span class="badge neu">—</span></td><td><span class="badge down">▼ 57.1%</span></td></tr>
+          <tr class="grp"><td colspan="6">단가 (VAT 포함)</td></tr>
+          <tr><td>총DB당 단가</td><td>73,229</td><td>67,016</td><td>57,470</td><td><span class="badge down">▼ 9.3%</span></td><td><span class="badge down">▼ 27.4%</span></td></tr>
+          <tr><td>유효DB당 단가</td><td>128,558</td><td>130,987</td><td>106,580</td><td><span class="badge up">▲ 1.9%</span></td><td><span class="badge down">▼ 20.6%</span></td></tr>
+          <tr class="hl2"><td>예약당 단가</td><td>826,445</td><td>640,379</td><td>1,953,964</td><td><span class="badge down">▼ 29.1%</span></td><td><span class="badge up">▲ 57.7% 개선</span></td></tr>
+          <tr class="grp"><td colspan="6">전환율 & 품질</td></tr>
+          <tr><td>예약전환율 (유효DB→예약)</td><td>15.6%</td><td>20.5%</td><td>4.8%</td><td><span class="badge down">▼ 4.9%p</span></td><td><span class="badge up">▲ 10.8%p</span></td></tr>
+          <tr><td>부적합 비율</td><td>38%</td><td>41%</td><td>36%</td><td><span class="badge up">▲ 3%p 개선</span></td><td><span class="badge neu">유사</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">M-3</span><span class="section-title">시각화</span></div>
+    <div class="chart-grid" style="margin-bottom:14px;">
+      <div class="chart-card">
+        <div class="cct">DB 수량 추이</div>
+        <div class="cw-tall"><canvas id="mDb" role="img" aria-label="메타 DB 주간 비교"></canvas></div>
+        <div class="legend"><span class="legend-item"><span class="ld" style="background:#378ADD;"></span>총DB</span><span class="legend-item"><span class="ld" style="background:#1D9E75;"></span>유효DB</span><span class="legend-item"><span class="ld" style="background:#BA7517;"></span>예약</span></div>
+      </div>
+      <div class="chart-card">
+        <div class="cct">DB당 단가 (VAT 포함)</div>
+        <div class="cw-tall"><canvas id="mCost" role="img" aria-label="메타 DB 단가 비교"></canvas></div>
+        <div class="legend"><span class="legend-item"><span class="ld" style="background:#378ADD;"></span>총DB단가</span><span class="legend-item"><span class="ld" style="background:#D85A30;"></span>유효DB단가</span></div>
+      </div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="cct">CPM & CPC 추이 (VAT 포함)</div>
+        <div class="cw"><canvas id="mEff" role="img" aria-label="메타 CPM CPC 비교"></canvas></div>
+        <div class="legend"><span class="legend-item"><span class="ld" style="background:#7F77DD;"></span>CPM</span><span class="legend-item"><span class="ld" style="background:#D85A30;"></span>CPC</span></div>
+      </div>
+      <div class="chart-card">
+        <div class="cct">상담 결과 분포</div>
+        <div class="cw"><canvas id="mResult" role="img" aria-label="메타 상담결과 분포"></canvas></div>
+        <div class="legend"><span class="legend-item"><span class="ld" style="background:#FF4500;"></span>당주</span><span class="legend-item"><span class="ld" style="background:#378ADD;"></span>전주</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">M-4</span><span class="section-title">당주 전환 퍼널</span></div>
+    <div class="chart-card">
+      <div class="funnel">
+        <div class="funnel-row"><div class="fl">노출</div><div class="fb-wrap"><div class="fb" style="width:100%;background:#378ADD;">123,397회 (100%)</div></div><div class="fn">123,397</div></div>
+        <div class="funnel-row"><div class="fl">클릭</div><div class="fb-wrap"><div class="fb" style="width:2.1%;min-width:80px;background:#7F77DD;">2,604건 (2.1%)</div></div><div class="fn">2,604</div></div>
+        <div class="funnel-row"><div class="fl">총 DB</div><div class="fb-wrap"><div class="fb" style="width:0.064%;min-width:70px;background:#1D9E75;">79건 (0.06%)</div></div><div class="fn">79</div></div>
+        <div class="funnel-row"><div class="fl">유효 DB</div><div class="fb-wrap"><div class="fb" style="width:0.036%;min-width:60px;background:#BA7517;">45건 (0.04%)</div></div><div class="fn">45</div></div>
+        <div class="funnel-row"><div class="fl">예약 성공</div><div class="fb-wrap"><div class="fb" style="width:0.006%;min-width:50px;background:#FF4500;">7건 (0.006%)</div></div><div class="fn">7</div></div>
+      </div>
+      <div style="margin-top:12px;font-size:11px;color:var(--ink3);">부적합 30건(38%) · 미예약 27건(34%) · 장기부재·부재 6건(7%)</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">M-5</span><span class="section-title">인사이트</span></div>
+    <div class="insight-grid">
+      <div class="insight-card warn"><div class="insight-tag">⚠ CPM 상승</div><div class="insight-title">비용 고정, 노출·DB 감소 → 단가 상승 압력</div><div class="insight-body">광고비는 0.4% 유지인데 노출 -7.4%, 총DB -8.1% 동반 하락. CPM이 43K→47K(VAT 포함)로 오르면서 같은 예산으로 더 좁은 오디언스 도달 중. TU_trf_LP 예산 비중 확대로 CPM 낮추기 필요.</div></div>
+      <div class="insight-card alert"><div class="insight-tag">🔴 예약 감소</div><div class="insight-title">예약전환율 20.5% → 15.6% 악화</div><div class="insight-body">유효DB는 +2.3% 개선됐으나 예약은 -22.2% 감소. 광고보다 상담 후 예약 연결 단계의 문제. 미예약 27건(34%)의 상담 내용 재검토 필요.</div></div>
+      <div class="insight-card good"><div class="insight-tag">✅ DB 품질 개선</div><div class="insight-title">부적합 41% → 38%, 중복 8% → 4%</div><div class="insight-body">오신청·신청사실없음이 여전히 많지만 전주 대비 개선 추세. 3채널 중 부적합률은 여전히 최고.</div></div>
+      <div class="insight-card info"><div class="insight-tag">ℹ 캠페인 구성</div><div class="insight-title">당주에 TU_RT_conv_lead 추가, 기존 OFF 캠페인 교체</div><div class="insight-body">전주부터 TU_RT_conv_lead 신규 투입. 3주 평균 대비 노출 볼륨 감소의 구조적 원인. 신규 캠페인 학습 기간 동안 단가 상승은 정상 범위.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     강남언니 SECTION
+══════════════════════════════════════════ -->
+<div id="ch-gn" class="channel-section">
+  <div class="ch-divider div-gn"></div>
+  <div class="ch-header">
+    <div class="ch-header-eyebrow" style="color:var(--ch-gn);"><span style="background:var(--ch-gn);width:20px;height:2px;display:block;"></span>강남언니 (Gangnam Unnie)</div>
+    <h2 style="font-size:22px;font-weight:700;">강남언니 플랫폼 성과 & DB 단가 분석</h2>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+      <span class="ch-meta-tag"><span class="period-dot" style="background:var(--ch-gn);"></span> 당주 6/15–6/21</span>
+      <span class="ch-meta-tag"><span class="period-dot" style="background:var(--blue);"></span> 전주 6/8–6/14</span>
+      <span class="ch-meta-tag" style="border-color:rgba(26,21,18,0.2);">※ 포인트 × 1.1 VAT 포함 = KRW</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">G-1</span><span class="section-title">플랫폼 지표</span></div>
+    <div class="table-wrap">
+      <table class="dt">
+        <thead><tr><th>지표</th><th>당주</th><th>전주</th><th>3주 평균</th><th>WoW</th><th>vs 3주 평균</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="6">볼륨</td></tr>
+          <tr><td>조회수</td><td>1,358</td><td>1,325</td><td>1,086</td><td><span class="badge up">▲ 2.5%</span></td><td><span class="badge up">▲ 25.1%</span></td></tr>
+          <tr class="hl2"><td>상담 신청 수</td><td>38</td><td>50</td><td>32</td><td><span class="badge down">▼ 24.0%</span></td><td><span class="badge up">▲ 18.8%</span></td></tr>
+          <tr><td>차감 포인트 VAT 포함 (KRW)</td><td>3,382,104</td><td>3,295,127</td><td>2,257,299</td><td><span class="badge down">▲ 2.6%</span></td><td><span class="badge down">▼ 49.8%</span></td></tr>
+          <tr class="grp"><td colspan="6">효율</td></tr>
+          <tr><td>조회 → 신청 전환율</td><td>2.80%</td><td>3.77%</td><td>2.95%</td><td><span class="badge down">▼ 0.97%p</span></td><td><span class="badge neu">유사</span></td></tr>
+          <tr class="hl2"><td>전환당 비용 VAT 포함 (KRW)</td><td>89,003</td><td>65,903</td><td>70,541</td><td><span class="badge down">▼ 35.1%</span></td><td><span class="badge down">▼ 26.2%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">G-2</span><span class="section-title">DB 현황 & DB당 단가</span></div>
+    <div class="table-wrap">
+      <table class="dt">
+        <thead><tr><th>지표</th><th>당주</th><th>전주</th><th>3주 평균</th><th>WoW</th><th>vs 3주 평균</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="6">수량</td></tr>
+          <tr><td>총 DB</td><td>25</td><td>23</td><td>17</td><td><span class="badge up">▲ 8.7%</span></td><td><span class="badge up">▲ 47.1%</span></td></tr>
+          <tr><td>유효 DB</td><td>23</td><td>21</td><td>14.7</td><td><span class="badge up">▲ 9.5%</span></td><td><span class="badge up">▲ 56.5%</span></td></tr>
+          <tr><td>예약 성공</td><td>8</td><td>2</td><td>3.7</td><td><span class="badge up">▲ 300%</span></td><td><span class="badge up">▲ 116.2%</span></td></tr>
+          <tr><td>내원 성공</td><td>2</td><td>4</td><td>3.7</td><td><span class="badge down">▼ 50.0%</span></td><td><span class="badge down">▼ 45.9%</span></td></tr>
+          <tr><td>해외 DB 비중</td><td>9건 (36%)</td><td>14건 (61%)</td><td>6.7건 (39%)</td><td><span class="badge up">▲ 25%p 감소</span></td><td><span class="badge neu">유사</span></td></tr>
+          <tr class="grp"><td colspan="6">단가 (VAT 포함)</td></tr>
+          <tr><td>총DB당 단가</td><td>135,284</td><td>143,266</td><td>132,782</td><td><span class="badge up">▲ 5.6% 개선</span></td><td><span class="badge neu">유사</span></td></tr>
+          <tr><td>유효DB당 단가</td><td>147,048</td><td>156,911</td><td>153,558</td><td><span class="badge up">▲ 6.3% 개선</span></td><td><span class="badge neu">유사</span></td></tr>
+          <tr class="hl2"><td>예약당 단가</td><td>422,763</td><td>1,647,564</td><td>610,081</td><td><span class="badge up">▲ 74.3% 대폭 개선</span></td><td><span class="badge up">▲ 30.7% 개선</span></td></tr>
+          <tr class="grp"><td colspan="6">전환율 & 품질</td></tr>
+          <tr><td>예약전환율 (유효DB→예약)</td><td>34.8%</td><td>9.5%</td><td>25.0%</td><td><span class="badge up">▲ 25.3%p 급등</span></td><td><span class="badge up">▲ 9.8%p</span></td></tr>
+          <tr><td>부적합·취소·거절 비율</td><td>8%</td><td>8.7%</td><td>—</td><td><span class="badge neu">유사</span></td><td><span class="badge neu">낮음</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">G-3</span><span class="section-title">시각화</span></div>
+    <div class="chart-grid" style="margin-bottom:14px;">
+      <div class="chart-card">
+        <div class="cct">조회 & 신청 추이</div>
+        <div class="cw-tall"><canvas id="gPlatform" role="img" aria-label="강남언니 조회 신청 비교"></canvas></div>
+        <div class="legend"><span class="legend-item"><span class="ld" style="background:#378ADD;"></span>조회수</span><span class="legend-item"><span class="ld" style="background:#7F77DD;"></span>신청</span></div>
+      </div>
+      <div class="chart-card">
+        <div class="cct">DB 수량 & 예약 추이</div>
+        <div class="cw-tall"><canvas id="gDb" role="img" aria-label="강남언니 DB 비교"></canvas></div>
+        <div class="legend"><span class="legend-item"><span class="ld" style="background:#378ADD;"></span>총DB</span><span class="legend-item"><span class="ld" style="background:#1D9E75;"></span>유효DB</span><span class="legend-item"><span class="ld" style="background:#BA7517;"></span>예약</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">G-4</span><span class="section-title">해외 DB 국가별 현황 — 당주</span></div>
+    <div class="abroad-week-tabs">
+      <button class="tab-btn active" onclick="showGnWeek('cur')">당주 9건</button>
+      <button class="tab-btn" onclick="showGnWeek('prev')">전주 14건</button>
+    </div>
+    <div id="gn-cur">
+      <div class="abroad-grid">
+        <div class="abroad-card"><div class="abroad-card-head"><span class="country-badge tw">🇹🇼 대만</span><span class="abroad-card-count">3건</span></div><div class="abroad-result-list"><div class="abroad-result-row"><span class="abroad-result-label">재연락 (라인)</span><span class="abroad-result-val res-reconnect">1건</span></div><div class="abroad-result-row"><span class="abroad-result-label">부재2</span><span class="abroad-result-val res-absent">1건</span></div><div class="abroad-result-row"><span class="abroad-result-label">거절 (가격 비교)</span><span class="abroad-result-val res-rejected">1건</span></div></div></div>
+        <div class="abroad-card"><div class="abroad-card-head"><span class="country-badge us">🇺🇸 미국</span><span class="abroad-card-count">2건</span></div><div class="abroad-result-list"><div class="abroad-result-row"><span class="abroad-result-label">부재1 (2건 모두)</span><span class="abroad-result-val res-absent">2건</span></div></div></div>
+        <div class="abroad-card"><div class="abroad-card-head"><span class="country-badge sg">🇸🇬 싱가포르</span><span class="abroad-card-count">2건</span></div><div class="abroad-result-list"><div class="abroad-result-row"><span class="abroad-result-label">재연락 (내원 탐색)</span><span class="abroad-result-val res-reconnect">1건</span></div><div class="abroad-result-row"><span class="abroad-result-label">부재1</span><span class="abroad-result-val res-absent">1건</span></div></div></div>
+        <div class="abroad-card"><div class="abroad-card-head"><span class="country-badge de">🇩🇪 독일</span><span class="abroad-card-count">1건</span></div><div class="abroad-result-list"><div class="abroad-result-row"><span class="abroad-result-label">재연락 (왓츠앱 시차)</span><span class="abroad-result-val res-reconnect">1건</span></div></div></div>
+        <div class="abroad-card"><div class="abroad-card-head"><span class="country-badge th">🇹🇭 태국</span><span class="abroad-card-count">1건</span></div><div class="abroad-result-list"><div class="abroad-result-row"><span class="abroad-result-label">재연락 (탐색 중)</span><span class="abroad-result-val res-reconnect">1건</span></div></div></div>
+        <div class="abroad-card" style="background:var(--surface2);border-style:dashed;"><div style="height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-height:70px;"><div style="font-size:20px;font-weight:700;color:var(--red);">0건</div><div style="font-size:10px;color:var(--ink3);text-align:center;">예약·내원 없음</div></div></div>
+      </div>
+    </div>
+    <div id="gn-prev" style="display:none;">
+      <div class="abroad-grid">
+        <div class="abroad-card"><div class="abroad-card-head"><span class="country-badge tw">🇹🇼 대만</span><span class="abroad-card-count">8건</span></div><div class="abroad-result-list"><div class="abroad-result-row"><span class="abroad-result-label">부재1 (라인 미유입 7건 포함)</span><span class="abroad-result-val res-absent">8건</span></div></div></div>
+        <div class="abroad-card"><div class="abroad-card-head"><span class="country-badge uk">🇬🇧 영국</span><span class="abroad-card-count">2건</span></div><div class="abroad-result-list"><div class="abroad-result-row"><span class="abroad-result-label">재연락 (왓츠앱)</span><span class="abroad-result-val res-reconnect">2건</span></div></div></div>
+        <div class="abroad-card"><div class="abroad-card-head"><span class="country-badge">🇨🇳 중국</span><span class="abroad-card-count">1건</span></div><div class="abroad-result-list"><div class="abroad-result-row"><span class="abroad-result-label">부재1</span><span class="abroad-result-val res-absent">1건</span></div></div></div>
+        <div class="abroad-card"><div class="abroad-card-head"><span class="country-badge">🇮🇹 이탈리아</span><span class="abroad-card-count">1건</span></div><div class="abroad-result-list"><div class="abroad-result-row"><span class="abroad-result-label">재연락</span><span class="abroad-result-val res-reconnect">1건</span></div></div></div>
+        <div class="abroad-card"><div class="abroad-card-head"><span class="country-badge th">🇹🇭 태국</span><span class="abroad-card-count">1건</span></div><div class="abroad-result-list"><div class="abroad-result-row"><span class="abroad-result-label">부재1</span><span class="abroad-result-val res-absent">1건</span></div></div></div>
+        <div class="abroad-card"><div class="abroad-card-head"><span class="country-badge">🌐 기타/불명</span><span class="abroad-card-count">1건</span></div><div class="abroad-result-list"><div class="abroad-result-row"><span class="abroad-result-label">부재1</span><span class="abroad-result-val res-absent">1건</span></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">G-5</span><span class="section-title">인사이트</span></div>
+    <div class="insight-grid">
+      <div class="insight-card good"><div class="insight-tag">✅ 예약 급등</div><div class="insight-title">예약전환율 9.5% → 34.8%, 예약당 단가 74% 개선</div><div class="insight-body">예약 2건→8건(+300%), 예약당 단가 164.8만P→42.3만P. 이번 주 강남언니가 3채널 중 가장 효율적인 채널.</div></div>
+      <div class="insight-card warn"><div class="insight-tag">⚠ 신청 감소</div><div class="insight-title">조회는 늘었는데 상담 신청 -24%</div><div class="insight-body">조회수 1,325→1,358 증가했으나 신청 50→38건 급감. 조회→신청 전환율 3.77%→2.80% 악화. 이벤트 CTA 및 구성 재검토 필요.</div></div>
+      <div class="insight-card alert"><div class="insight-tag">🔴 해외 DB 실효성</div><div class="insight-title">해외 9건 전원 부재·재연락·거절</div><div class="insight-body">대만 3, 미국 2, 싱가포르 2, 독일 1, 태국 1 — 모두 실질 성과 없음. 해외 응대 SOP와 타임존별 자동 메시지 개선 필요.</div></div>
+      <div class="insight-card info"><div class="insight-tag">ℹ 내원 이월 주의</div><div class="insight-title">전주 내원 4건은 이전 예약 이월 케이스</div><div class="insight-body">당주 예약 8건의 실내원 전환 여부를 다음 주 데이터에서 반드시 추적. 예약→내원 전환율이 핵심.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     바비톡 SECTION
+══════════════════════════════════════════ -->
+<div id="ch-bb" class="channel-section">
+  <div class="ch-divider div-bb"></div>
+  <div class="ch-header">
+    <div class="ch-header-eyebrow" style="color:var(--ch-bb);"><span style="background:var(--ch-bb);width:20px;height:2px;display:block;"></span>바비톡 (Babitalk)</div>
+    <h2 style="font-size:22px;font-weight:700;">바비톡 플랫폼 성과 & DB 단가 분석</h2>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+      <span class="ch-meta-tag"><span class="period-dot" style="background:var(--ch-bb);"></span> 당주 6/15–6/21</span>
+      <span class="ch-meta-tag"><span class="period-dot" style="background:var(--blue);"></span> 전주 6/8–6/14</span>
+      <span class="ch-meta-tag" style="border-color:rgba(26,21,18,0.2);">※ 광고비 × 1.1 VAT 포함</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">B-1</span><span class="section-title">플랫폼 지표</span></div>
+    <div class="table-wrap">
+      <table class="dt">
+        <thead><tr><th>지표</th><th>당주</th><th>전주</th><th>3주 평균</th><th>WoW</th><th>vs 3주 평균</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="6">볼륨</td></tr>
+          <tr><td>노출 수</td><td>24,417</td><td>24,718</td><td>28,685</td><td><span class="badge neu">▼ 1.2%</span></td><td><span class="badge down">▼ 14.9%</span></td></tr>
+          <tr><td>조회 수</td><td>2,089</td><td>732</td><td>863</td><td><span class="badge up">▲ 185.4%</span></td><td><span class="badge up">▲ 141.9%</span></td></tr>
+          <tr><td>상담 신청 수</td><td>39</td><td>38</td><td>33</td><td><span class="badge up">▲ 2.6%</span></td><td><span class="badge up">▲ 17.1%</span></td></tr>
+          <tr class="hl2"><td>광고비 VAT 포함 (KRW)</td><td>3,212,735</td><td>1,108,396</td><td>1,042,453</td><td><span class="badge down">▼ 189.9%</span></td><td><span class="badge down">▼ 208.2%</span></td></tr>
+          <tr class="grp"><td colspan="6">효율</td></tr>
+          <tr><td>조회율 (노출→조회)</td><td>8.56%</td><td>2.96%</td><td>3.01%</td><td><span class="badge up">▲ 5.60%p</span></td><td><span class="badge up">▲ 5.55%p</span></td></tr>
+          <tr><td>조회→신청 전환율</td><td>1.87%</td><td>5.19%</td><td>3.86%</td><td><span class="badge down">▼ 3.32%p</span></td><td><span class="badge down">▼ 1.99%p</span></td></tr>
+          <tr class="hl2"><td>전환당 비용 VAT 포함 (KRW)</td><td>82,378</td><td>29,168</td><td>31,274</td><td><span class="badge down">▼ 182.4%</span></td><td><span class="badge down">▼ 163.4%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">B-2</span><span class="section-title">DB 현황 & DB당 단가</span></div>
+    <div class="table-wrap">
+      <table class="dt">
+        <thead><tr><th>지표</th><th>당주</th><th>전주</th><th>3주 평균</th><th>WoW</th><th>vs 3주 평균</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td colspan="6">수량</td></tr>
+          <tr><td>총 DB</td><td>10</td><td>18</td><td>16</td><td><span class="badge down">▼ 44.4%</span></td><td><span class="badge down">▼ 37.5%</span></td></tr>
+          <tr><td>유효 DB</td><td>9</td><td>15</td><td>11.7</td><td><span class="badge down">▼ 40.0%</span></td><td><span class="badge down">▼ 23.1%</span></td></tr>
+          <tr><td>예약 성공</td><td>3</td><td>4</td><td>3.3</td><td><span class="badge down">▼ 25.0%</span></td><td><span class="badge neu">▼ 9.1%</span></td></tr>
+          <tr><td>내원 성공</td><td>1</td><td>2</td><td>1.0</td><td><span class="badge down">▼ 50.0%</span></td><td><span class="badge neu">—</span></td></tr>
+          <tr class="grp"><td colspan="6">단가 (VAT 포함)</td></tr>
+          <tr class="hl2"><td>총DB당 단가 (KRW)</td><td>321,273</td><td>61,578</td><td>65,153</td><td><span class="badge down">▼ 421.7%</span></td><td><span class="badge down">▼ 393.1%</span></td></tr>
+          <tr class="hl2"><td>유효DB당 단가 (KRW)</td><td>356,971</td><td>73,893</td><td>89,353</td><td><span class="badge down">▼ 383.1%</span></td><td><span class="badge down">▼ 299.5%</span></td></tr>
+          <tr class="hl2"><td>예약당 단가 (KRW)</td><td>1,070,912</td><td>277,099</td><td>312,736</td><td><span class="badge down">▼ 286.5%</span></td><td><span class="badge down">▼ 242.4%</span></td></tr>
+          <tr class="grp"><td colspan="6">전환율 & 품질</td></tr>
+          <tr><td>예약전환율 (유효DB→예약)</td><td>33.3%</td><td>26.7%</td><td>28.6%</td><td><span class="badge up">▲ 6.6%p</span></td><td><span class="badge up">▲ 4.7%p</span></td></tr>
+          <tr><td>부적합·취소 비율</td><td>10%</td><td>6%</td><td>23%</td><td><span class="badge neu">▲ 4%p</span></td><td><span class="badge up">▲ 13%p 개선</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">B-3</span><span class="section-title">시각화</span></div>
+    <div class="chart-grid" style="margin-bottom:14px;">
+      <div class="chart-card">
+        <div class="cct">DB 수량 & 예약 추이</div>
+        <div class="cw-tall"><canvas id="bDb" role="img" aria-label="바비톡 DB 비교"></canvas></div>
+        <div class="legend"><span class="legend-item"><span class="ld" style="background:#378ADD;"></span>총DB</span><span class="legend-item"><span class="ld" style="background:#1D9E75;"></span>유효DB</span><span class="legend-item"><span class="ld" style="background:#BA7517;"></span>예약</span></div>
+      </div>
+      <div class="chart-card">
+        <div class="cct">DB당 단가 (VAT 포함)</div>
+        <div class="cw-tall"><canvas id="bCost" role="img" aria-label="바비톡 DB 단가 비교"></canvas></div>
+        <div class="legend"><span class="legend-item"><span class="ld" style="background:#378ADD;"></span>총DB단가</span><span class="legend-item"><span class="ld" style="background:#D85A30;"></span>유효DB단가</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">B-4</span><span class="section-title">캠페인별 DB 구성</span></div>
+    <div class="camp-grid">
+      <div class="camp-card"><div class="camp-card-title">당주 (10건)</div><div class="camp-row"><span class="camp-name">무삭제로네이트 라미네이트</span><span class="camp-val">9건</span></div><div class="camp-row"><span class="camp-name">의사지정 없음</span><span class="camp-val">1건</span></div><div style="margin-top:8px;font-size:10px;color:var(--ink3);">무삭제 캠페인 90% 독점</div></div>
+      <div class="camp-card"><div class="camp-card-title">전주 (18건)</div><div class="camp-row"><span class="camp-name">무삭제로네이트 라미네이트</span><span class="camp-val">14건</span></div><div class="camp-row"><span class="camp-name">TU 오스템 BA 임플란트</span><span class="camp-val">1건</span></div><div class="camp-row"><span class="camp-name">제로네이트블랙 라미네이트</span><span class="camp-val">1건</span></div><div class="camp-row"><span class="camp-name">의사지정없음 병원상담신청 (2종)</span><span class="camp-val">2건</span></div><div style="margin-top:8px;font-size:10px;color:var(--ink3);">전주 무삭제 77.8%, 임플란트·블랙 다양화</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="section-num">B-5</span><span class="section-title">인사이트</span></div>
+    <div class="insight-grid">
+      <div class="insight-card alert"><div class="insight-tag">🔴 비용 급등</div><div class="insight-title">광고비 190% 증가, DB당 단가 5배 악화</div><div class="insight-body">광고비 110만→321만원(+190%), DB는 18→10건으로 감소. 예약당 단가 27.7만→107만원. 당주 집행 전략 즉시 재검토 필요.</div></div>
+      <div class="insight-card warn"><div class="insight-tag">⚠ 전환율 하락</div><div class="insight-title">조회 185% 급증, 조회→신청 전환율 5.19%→1.87%</div><div class="insight-body">넓은 오디언스 유입으로 낮은 의도 유저 증가. 이벤트 페이지 CTA 개선 또는 타겟 정교화 필요.</div></div>
+      <div class="insight-card good"><div class="insight-tag">✅ 예약전환율 개선</div><div class="insight-title">유효DB→예약 전환율 26.7%→33.3%</div><div class="insight-body">DB 수는 줄었지만 연결된 유효 DB의 예약 연결률은 개선. 상담 품질 자체는 유지 중.</div></div>
+      <div class="insight-card info"><div class="insight-tag">ℹ 플랫폼 → 어드민 갭</div><div class="insight-title">신청 39건 대비 어드민 인입 10건(25.6%)</div><div class="insight-body">플친 상담 등 별도 유입 경로의 어드민 집계 누락 여부 확인 필요. 74%의 행방 추적이 채널 효율 측정의 전제 조건.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>TUgether · 3채널 통합 성과 분석</span>
+  <span>기준일: 2026.06.23 · 메타 + 강남언니 + 바비톡 · 전 채널 VAT 포함</span>
+</div>
+
+</div><!-- /.page -->
+
+<script>
+const grd='rgba(26,21,18,0.07)';
+const W='Pretendard Variable,Pretendard,sans-serif';
+Chart.defaults.font.family=W; Chart.defaults.font.size=11; Chart.defaults.color='#6B6560';
+const lbl3=['3주 평균','전주','당주'];
+
+/* ─── Channel tab switching ─── */
+function showCh(ch) {
+  ['meta','gn','bb'].forEach(c => {
+    document.getElementById('ch-'+c).classList.toggle('active', c===ch);
+  });
+  document.querySelectorAll('.ch-tab').forEach((btn,i) => {
+    const chs=['meta','gn','bb'];
+    btn.className='ch-tab'+(chs[i]===ch?' active-'+chs[i]:'');
+  });
+}
+
+/* ─── Abroad tab ─── */
+function showGnWeek(wk) {
+  ['cur','prev'].forEach(w => {
+    document.getElementById('gn-'+w).style.display = w===wk ? '' : 'none';
+  });
+  document.querySelectorAll('.abroad-week-tabs .tab-btn').forEach((btn,i) => {
+    btn.classList.toggle('active', ['cur','prev'][i]===wk);
+  });
+}
+
+/* ─── Executive charts ─── */
+new Chart(document.getElementById('cCompCost'),{type:'bar',
+  data:{labels:['메타','강남언니','바비톡'],
+    datasets:[
+      {label:'당주',data:[826445,422763,1070912],backgroundColor:['#FF4500','#7F77DD','#1D9E75'],borderRadius:5,borderSkipped:false},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw.toLocaleString()+'원'}}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:grd},ticks:{callback:v=>(v/10000).toFixed(0)+'만'}}}}
+});
+
+new Chart(document.getElementById('cCompDb'),{type:'bar',
+  data:{labels:['메타','강남언니','바비톡'],
+    datasets:[
+      {label:'총DB',data:[79,25,10],backgroundColor:'rgba(55,138,221,0.8)',borderRadius:4,borderSkipped:false},
+      {label:'유효DB',data:[45,23,9],backgroundColor:'rgba(29,158,117,0.8)',borderRadius:4,borderSkipped:false},
+      {label:'예약',data:[7,8,3],backgroundColor:'rgba(186,117,23,0.9)',borderRadius:4,borderSkipped:false},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw+'건'}}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:grd},ticks:{callback:v=>v+'건'}}}}
+});
+
+new Chart(document.getElementById('cSpend'),{type:'doughnut',
+  data:{labels:['메타','강남언니','바비톡'],
+    datasets:[{data:[5785117,3382104,3212735],backgroundColor:['#FF4500','#7F77DD','#1D9E75'],borderWidth:3,borderColor:'#F7F6F3'}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'₩'+ctx.raw.toLocaleString()}}}}
+});
+
+new Chart(document.getElementById('cConvRate'),{type:'bar',
+  data:{labels:['메타','강남언니','바비톡'],
+    datasets:[
+      {label:'당주',data:[15.6,34.8,33.3],backgroundColor:['#FF4500','#7F77DD','#1D9E75'],borderRadius:5,borderSkipped:false},
+      {label:'전주',data:[20.5,9.5,26.7],backgroundColor:'rgba(55,138,221,0.5)',borderRadius:5,borderSkipped:false},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw+'%'}}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:grd},ticks:{callback:v=>v+'%'}}}}
+});
+
+/* ─── Meta charts ─── */
+new Chart(document.getElementById('mDb'),{type:'bar',
+  data:{labels:lbl3,datasets:[
+    {label:'총DB',data:[102,86,79],backgroundColor:'#378ADD',borderRadius:5,borderSkipped:false},
+    {label:'유효DB',data:[55,44,45],backgroundColor:'#1D9E75',borderRadius:5,borderSkipped:false},
+    {label:'예약',data:[3,9,7],backgroundColor:'#BA7517',borderRadius:5,borderSkipped:false},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:grd}}}}
+});
+
+new Chart(document.getElementById('mCost'),{type:'bar',
+  data:{labels:lbl3,datasets:[
+    {label:'총DB단가',data:[57470,67016,73229],backgroundColor:'#378ADD',borderRadius:5,borderSkipped:false},
+    {label:'유효DB단가',data:[106580,130987,128558],backgroundColor:'#D85A30',borderRadius:5,borderSkipped:false},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw.toLocaleString()+'원'}}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:grd},ticks:{callback:v=>(v/1000).toFixed(0)+'K'}}}}
+});
+
+new Chart(document.getElementById('mEff'),{type:'bar',
+  data:{labels:lbl3,datasets:[
+    {label:'CPM',data:[25815,43257,46882],backgroundColor:'#7F77DD',borderRadius:5,borderSkipped:false,yAxisID:'y1'},
+    {label:'CPC',data:[1854,2111,2222],backgroundColor:'#D85A30',borderRadius:5,borderSkipped:false,yAxisID:'y2'},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw.toLocaleString()+'원'}}},
+    scales:{x:{grid:{display:false}},y1:{position:'left',grid:{color:grd},ticks:{callback:v=>(v/1000).toFixed(0)+'K'}},y2:{position:'right',grid:{display:false},ticks:{callback:v=>v.toLocaleString()}}}}
+});
+
+new Chart(document.getElementById('mResult'),{type:'bar',
+  data:{labels:['미예약','부적합','예약성공','장기부재','중복','내원성공'],
+    datasets:[
+      {label:'당주',data:[27,30,7,1,3,1],backgroundColor:'#FF4500',borderRadius:4,borderSkipped:false},
+      {label:'전주',data:[24,35,9,10,7,1],backgroundColor:'#378ADD',borderRadius:4,borderSkipped:false},
+    ]},
+  options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+    plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:grd}},y:{grid:{display:false}}}}
+});
+
+/* ─── 강남언니 charts ─── */
+new Chart(document.getElementById('gPlatform'),{type:'bar',
+  data:{labels:lbl3,datasets:[
+    {label:'조회수',data:[1086,1325,1358],backgroundColor:'#378ADD',borderRadius:5,borderSkipped:false,yAxisID:'y1'},
+    {label:'신청',data:[32,50,38],backgroundColor:'#7F77DD',borderRadius:5,borderSkipped:false,yAxisID:'y2'},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{grid:{display:false}},y1:{position:'left',grid:{color:grd},ticks:{callback:v=>v+'회'}},y2:{position:'right',grid:{display:false},ticks:{callback:v=>v+'건'}}}}
+});
+
+new Chart(document.getElementById('gDb'),{type:'bar',
+  data:{labels:lbl3,datasets:[
+    {label:'총DB',data:[17,23,25],backgroundColor:'#378ADD',borderRadius:5,borderSkipped:false},
+    {label:'유효DB',data:[14.7,21,23],backgroundColor:'#1D9E75',borderRadius:5,borderSkipped:false},
+    {label:'예약',data:[3.7,2,8],backgroundColor:'#BA7517',borderRadius:5,borderSkipped:false},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:grd}}}}
+});
+
+/* ─── 바비톡 charts ─── */
+new Chart(document.getElementById('bDb'),{type:'bar',
+  data:{labels:lbl3,datasets:[
+    {label:'총DB',data:[16,18,10],backgroundColor:'#378ADD',borderRadius:5,borderSkipped:false},
+    {label:'유효DB',data:[11.7,15,9],backgroundColor:'#1D9E75',borderRadius:5,borderSkipped:false},
+    {label:'예약',data:[3.3,4,3],backgroundColor:'#BA7517',borderRadius:5,borderSkipped:false},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:grd}}}}
+});
+
+new Chart(document.getElementById('bCost'),{type:'bar',
+  data:{labels:lbl3,datasets:[
+    {label:'총DB단가',data:[65153,61578,321273],backgroundColor:'#378ADD',borderRadius:5,borderSkipped:false},
+    {label:'유효DB단가',data:[89353,73893,356971],backgroundColor:'#D85A30',borderRadius:5,borderSkipped:false},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw.toLocaleString()+'원'}}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:grd},ticks:{callback:v=>(v/1000).toFixed(0)+'K'}}}}
+});
+</script>
+</body>
+</html>
